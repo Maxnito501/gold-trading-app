@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คู่มือการใช้งาน Gold Spot &amp; Thai Gold Analyzer (Slides)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #090d16; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    .slide { display: none; min-height: 540px; }
+    .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
+    @media print {
+      body { background: #fff; color: #111; }
+      .no-print { display: none !important; }
+      .slide { display: flex !important; page-break-after: always; border: 1px solid #ccc; margin-bottom: 20px; background: #0f172a !important; color: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+
+  <!-- Controls -->
+  <div class="no-print w-full max-w-5xl flex items-center justify-between mb-4">
+    <div class="text-xs text-slate-400">ใช้ปุ่มลูกศร <strong>&larr; / &rarr;</strong> หรือกดปุ่มเพื่อเลื่อนสไลด์</div>
+    <div class="flex items-center gap-2">
+      <button onclick="prevSlide()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">&larr; ก่อนหน้า</button>
+      <span id="slide-counter" class="text-xs font-mono text-amber-400 px-2">1 / 10</span>
+      <button onclick="nextSlide()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">ถัดไป &rarr;</button>
+      <button onclick="window.print()" class="ml-2 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold">พิมพ์ / เซฟเป็น PDF</button>
+    </div>
+  </div>
+
+  <!-- Slide Container -->
+  <div class="w-full max-w-5xl bg-[#111827] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active p-10 bg-gradient-to-br from-[#111827] via-[#131d31] to-[#1a150b]">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-2xl">Au</div>
+        <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold border border-amber-500/30">คู่มือติดตั้งและใช้งานฉบับจับมือทำ</span>
+      </div>
+      <div class="my-auto py-8 space-y-4">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white leading-tight">Gold Spot &amp; Thai Gold Analyzer</h1>
+        <p class="text-xl text-slate-300">โปรแกรมดึงราคาทองโลก + ทองคำไทย Real-time แปรผันตามค่าเงินบาท<br/>พร้อมสัญญาณเทคนิค &amp; บอททดลองเทรดอัตโนมัติ (Port A vs Port B)</p>
+      </div>
+      <div class="border-t border-slate-800 pt-4 flex flex-wrap justify-between items-center text-sm">
+        <div class="text-amber-400 font-bold">Credit: Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</div>
+        <div class="text-slate-400 text-xs">สไลด์ 1 / 10</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: GITHUB DOWNLOAD -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">ขั้นตอนที่ 1</span>
+        <h2 class="text-3xl font-bold text-white mt-1">ดาวน์โหลดโปรแกรมจาก GitHub</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6 text-sm">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="text-base font-bold text-amber-300">1. เปิดลิงก์ Repo</div>
+          <p class="text-slate-300">เปิดเบราว์เซอร์แล้วเข้าไปที่ลิงก์:</p>
+          <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs text-sky-400 break-all">https://github.com/Maxnito501/gold-trading-app</div>
+          <p class="text-xs text-slate-400">* ไม่ต้องสมัครสมาชิก GitHub ก็ดาวน์โหลดได้ทันที</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="text-base font-bold text-emerald-400">2. โหลดไฟล์ ZIP และแตกไฟล์</div>
+          <ol class="list-decimal list-inside space-y-2 text-slate-300">
+            <li>กดปุ่มสีเขียว <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">&lt;&gt; Code</span></li>
+            <li>เลือก <strong>Download ZIP</strong></li>
+            <li>คลิกขวาที่ไฟล์ ZIP แล้วกด <strong>Extract All...</strong> แตกโฟลเดอร์ไปไว้ใน Desktop หรือ Drive D:</li>
+          </ol>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 2 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: INSTALL PYTHON -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">ขั้นตอนที่ 2 (ทำครั้งแรกครั้งเดียว)</span>
+        <h2 class="text-3xl font-bold text-white mt-1">ติดตั้ง Python บน Windows</h2>
+      </div>
+      <div class="space-y-4 my-6 text-sm">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-2">
+          <p class="text-slate-300">1. เข้าเว็บ <span class="text-sky-400 font-mono">https://www.python.org/downloads/</span> แล้วกดปุ่มเหลือง <strong>Download Python 3.x</strong></p>
+          <p class="text-slate-300">2. เปิดไฟล์ที่โหลดมาเพื่อเริ่มติดตั้ง</p>
+        </div>
+        <div class="bg-rose-950/40 border-2 border-rose-500/60 rounded-xl p-5 space-y-2">
+          <div class="text-base font-bold text-rose-300">จุดสำคัญที่สุด! ห้ามลืมเด็ดขาด:</div>
+          <p class="text-slate-200">ในหน้าแรกของตัวติดตั้ง Python ให้ <strong>ติ๊กถูกช่อง <code class="bg-slate-900 px-2 py-0.5 rounded text-amber-300">Add python.exe to PATH</code></strong> ที่อยู่ด้านล่างซ้าย ก่อนกด <strong>Install Now</strong></p>
+          <p class="text-xs text-rose-200/80">* ถ้าลืมติ๊กช่องนี้ ตัวโปรแกรมจะรันไม่ขึ้น (แก้ได้โดยรันตัวติดตั้งซ้ำแล้วเลือก Modify หรือ Reinstall พร้อมติ๊ก Add to PATH)</p>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 3 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: RUN APP -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">ขั้นตอนที่ 3</span>
+        <h2 class="text-3xl font-bold text-white mt-1">ติดตั้งไลบรารี &amp; เปิดโปรแกรมใช้งาน</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6 text-sm">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="text-lg font-bold text-sky-400">1. ดับเบิลคลิก <code class="bg-slate-950 px-2 py-0.5 rounded">install.bat</code></div>
+          <p class="text-slate-300">ทำแค่ <strong>ครั้งแรกครั้งเดียว</strong> ระบบจะดาวน์โหลดเครื่องมือที่ต้องใช้ให้อัตโนมัติ รอจนขึ้นข้อความ <code>[DONE]</code> แล้วกดปุ่มใดก็ได้เพื่อปิด</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="text-lg font-bold text-emerald-400">2. ดับเบิลคลิก <code class="bg-slate-950 px-2 py-0.5 rounded">start.bat</code></div>
+          <p class="text-slate-300">ใช้เปิดโปรแกรมทุกครั้งที่ต้องการใช้งาน เบราว์เซอร์จะเปิดหน้า <code class="text-amber-300">http://127.0.0.1:8899</code> ขึ้นมาเองทันที</p>
+          <p class="text-xs text-amber-300/90">* ระหว่างใช้งาน <strong>ห้ามปิดหน้าต่างสีดำ (Terminal)</strong> เพราะบอททำงานอยู่ในหน้าต่างนั้นครับ</p>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 4 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: DASHBOARD & SIGNALS -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">การใช้งานหน้าจอหลัก</span>
+        <h2 class="text-3xl font-bold text-white mt-1">ดูราคา Real-time กราฟ &amp; สัญญาณซื้อขาย</h2>
+      </div>
+      <div class="space-y-4 my-6 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+            <div class="font-bold text-amber-400 mb-1">แถบราคาด้านบน</div>
+            <p class="text-xs text-slate-300">แสดง Spot (XAU/USD), ค่าเงินบาท, ทองไทยทฤษฎี, ราคาซื้อ-ขายแอป (รวม Spread), ราคาสมาคมฯ และส่วนต่าง Premium/Discount</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+            <div class="font-bold text-sky-400 mb-1">กราฟแท่งเทียน</div>
+            <p class="text-xs text-slate-300">สลับดู <strong>ทองไทย 96.5%</strong> หรือ <strong>Spot</strong> ได้ พร้อม Timeframe 15m, 1H, 4H, 1D, 1W และเส้น EMA 9/21 + Bollinger Bands</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+            <div class="font-bold text-emerald-400 mb-1">สัญญาณเล่นสั้น vs ถือยาว</div>
+            <p class="text-xs text-slate-300">คำนวณคะแนน -100 ถึง +100 จาก <strong>แท่งเทียนที่ปิดแล้วเท่านั้น</strong> (Score &ge; +35 = BUY, &le; -35 = SELL)</p>
+          </div>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-xs text-slate-300">
+          <strong>หมายเหตุวันเสาร์–อาทิตย์:</strong> ตลาด Spot หลักปิด ระบบจะสลับไปใช้ราคา <code>PAXG/USDT</code> จาก Binance อัตโนมัติเพื่อดูแนวโน้ม 24 ชม.
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 5 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: PAPER TRADING PORT A VS B -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">ระบบวัดผลความแม่นยำ</span>
+        <h2 class="text-3xl font-bold text-white mt-1">บอททดลองเทรดอัตโนมัติ (พอร์ต A vs พอร์ต B)</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-6 text-sm">
+        <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-5 space-y-2">
+          <div class="text-base font-bold text-amber-400">พอร์ต A: เทรดรอบมาตรฐาน</div>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+            <li>ทุนตั้งต้น <strong>100,000 บาท</strong> | เข้าไม้ละ <strong>20,000 บาท</strong> (สูงสุด 5 ไม้)</li>
+            <li>ปิดทำกำไรอัตโนมัติเมื่อถึง TP (+1.5%) หรือตัดขาดทุน SL (-1.0%) หรือสัญญาณ SELL</li>
+          </ul>
+        </div>
+        <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl p-5 space-y-2">
+          <div class="text-base font-bold text-sky-400">พอร์ต B: ไม้ใหญ่ + ถัว + แผน B สะสมหน่วย</div>
+          <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+            <li>ทุน <strong>100,000 บาท</strong> | ไม้แรก <strong>50,000</strong> + สำรองถัว <strong>50,000</strong></li>
+            <li>ย่อถึงเกณฑ์ + มีสัญญาณกลับตัว &rarr; ถัวไม้ 2</li>
+            <li>ลงแรงเกินเกณฑ์ยังไม่กลับตัว &rarr; <strong>ขาย 50% (แผน B)</strong> นำเงินสดไปช้อนฐานล่างเพิ่มหน่วยทองคำ</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-emerald-950/30 border border-emerald-700/40 rounded-xl p-3 text-xs text-emerald-200">
+        <strong>กฎห้ามโกงผล (Forward-Only):</strong> ซื้อที่ราคา Ask (รวม Spread) ขายที่ราคา Bid และไม่สร้างออเดอร์ย้อนหลัง อยากเริ่มเก็บสถิติใหม่กดปุ่ม <strong>ล้างประวัติการเทรด (เริ่มใหม่)</strong> ได้ตลอดเวลา
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 6 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TELEGRAM STEP 1 (BOTFATHER MOCKUP) -->
+    <section class="slide p-8 md:p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">ตั้งค่า Telegram — ตอนที่ 1/3</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">สร้างบอทรับข้อความผ่าน @BotFather (หน้าจอจำลองจริง)</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 my-4 items-center">
+        <!-- Steps -->
+        <div class="md:col-span-6 space-y-3 text-xs md:text-sm text-slate-300">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="font-bold text-sky-300">ทำตามลำดับ 1 &rarr; 4 ในแอป Telegram:</div>
+            <ol class="list-decimal list-inside space-y-1.5">
+              <li>เปิด Telegram ค้นหา <code class="bg-slate-950 px-1.5 py-0.5 rounded text-sky-300">@BotFather</code> (สังเกตเครื่องหมายถูกสีฟ้า)</li>
+              <li>กด Start แล้วพิมพ์ส่งคำสั่ง <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">/newbot</code></li>
+              <li>ตั้งชื่อบอทอะไรก็ได้ (เช่น <em>Gold Alert</em>)</li>
+              <li>ตั้ง Username ให้ลงท้ายด้วย <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">bot</code> (ห้ามซ้ำคนอื่น เช่น <em>team_gold_99_bot</em>)</li>
+            </ol>
+          </div>
+          <div class="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200">
+            <strong>สิ่งที่ต้องเก็บไว้:</strong> ก๊อปปี้รหัสยาวๆ หลังคำว่า <code>HTTP API:</code> นั่นคือ <strong>Bot Token</strong> ของคุณครับ
+          </div>
+        </div>
+        <!-- Realistic Phone Mockup -->
+        <div class="md:col-span-6 flex justify-center">
+          <div class="w-full max-w-[330px] bg-[#17212b] border-2 border-slate-700 rounded-2xl overflow-hidden shadow-xl text-[11px]">
+            <div class="bg-[#202b36] px-3 py-2 flex items-center gap-2 border-b border-slate-700">
+              <div class="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center font-bold text-white">BF</div>
+              <div>
+                <div class="font-bold text-white flex items-center gap-1">BotFather <span class="text-sky-400">✔</span></div>
+                <div class="text-[10px] text-slate-400">bot</div>
+              </div>
+            </div>
+            <div class="p-3 space-y-2 bg-[#0e1621]">
+              <div class="ml-auto w-fit bg-[#2b5278] text-white px-2.5 py-1 rounded-lg">/newbot</div>
+              <div class="bg-[#182533] text-slate-200 px-2.5 py-1.5 rounded-lg max-w-[88%]">Alright, a new bot. How are we going to call it?</div>
+              <div class="ml-auto w-fit bg-[#2b5278] text-white px-2.5 py-1 rounded-lg">Gold Alert</div>
+              <div class="bg-[#182533] text-slate-200 px-2.5 py-1.5 rounded-lg max-w-[88%]">Good. Now let's choose a username for your bot. Must end in `bot`.</div>
+              <div class="ml-auto w-fit bg-[#2b5278] text-white px-2.5 py-1 rounded-lg">team_gold_99_bot</div>
+              <div class="bg-[#182533] text-slate-200 px-2.5 py-2 rounded-lg space-y-1">
+                <div>Done! You will find it at <span class="text-sky-400 underline">t.me/team_gold_99_bot</span> <span class="text-amber-300 font-bold">&larr; 2) กดลิงก์นี้!</span></div>
+                <div>Use this token to access the HTTP API:</div>
+                <div class="bg-slate-950 border border-amber-400/60 px-2 py-1 rounded font-mono text-amber-300 text-[10px]">7123456789:AAHxK9_SampleToken... <span class="text-emerald-400">&larr; 1) Bot Token</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 7 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: TELEGRAM STEP 2 (START BOT + USERINFOBOT MOCKUP) -->
+    <section class="slide p-8 md:p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">ตั้งค่า Telegram — ตอนที่ 2/3</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">กด START บอทตัวเอง &amp; หาเลข Chat ID (หน้าจอจำลองจริง)</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 items-start">
+        <!-- Phone 1: Start own bot -->
+        <div class="flex flex-col items-center space-y-2">
+          <div class="text-xs font-bold text-amber-300">ขั้นที่ 2A: กดเปิดใช้งานบอทที่คุณเพิ่งสร้าง</div>
+          <div class="w-full max-w-[320px] bg-[#17212b] border-2 border-slate-700 rounded-2xl overflow-hidden shadow-xl text-[11px]">
+            <div class="bg-[#202b36] px-3 py-2 flex items-center gap-2 border-b border-slate-700">
+              <div class="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center font-bold text-slate-950">Au</div>
+              <div>
+                <div class="font-bold text-white">Gold Alert</div>
+                <div class="text-[10px] text-slate-400">@team_gold_99_bot</div>
+              </div>
+            </div>
+            <div class="p-4 bg-[#0e1621] h-32 flex flex-col justify-center items-center text-center text-slate-400">
+              <div>What can this bot do?</div>
+              <div class="text-[10px] text-rose-300 mt-1">* ถ้าลืมกดปุ่มด้านล่าง บอทจะส่งข้อความหาคุณไม่ได้!</div>
+            </div>
+            <div class="bg-[#2b5278] hover:bg-[#346391] text-center py-2.5 font-bold text-white tracking-wider border-t border-slate-700">
+              START &nbsp; &larr; กดปุ่มนี้ 1 ครั้ง!
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone 2: @userinfobot -->
+        <div class="flex flex-col items-center space-y-2">
+          <div class="text-xs font-bold text-emerald-300">ขั้นที่ 2B: หาเลข Chat ID ด้วย @userinfobot</div>
+          <div class="w-full max-w-[320px] bg-[#17212b] border-2 border-slate-700 rounded-2xl overflow-hidden shadow-xl text-[11px]">
+            <div class="bg-[#202b36] px-3 py-2 flex items-center gap-2 border-b border-slate-700">
+              <div class="w-7 h-7 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white">UI</div>
+              <div>
+                <div class="font-bold text-white">UserInfo Bot</div>
+                <div class="text-[10px] text-slate-400">@userinfobot</div>
+              </div>
+            </div>
+            <div class="p-3 bg-[#0e1621] space-y-2 h-[168px]">
+              <div class="ml-auto w-fit bg-[#2b5278] text-white px-2.5 py-1 rounded-lg">/start</div>
+              <div class="bg-[#182533] text-slate-200 px-3 py-2 rounded-lg font-mono space-y-1">
+                <div>@your_username</div>
+                <div class="bg-slate-950 border border-emerald-400/70 px-2 py-1 rounded text-emerald-300 font-bold">Id: 123456789 &nbsp;&larr; นี่คือ Chat ID!</div>
+                <div>First: Somchai</div>
+                <div>Lang: th</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 8 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: TELEGRAM STEP 3 (APP SETTINGS & LIVE ALERT PREVIEW) -->
+    <section class="slide p-8 md:p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">ตั้งค่า Telegram — ตอนที่ 3/3</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">นำมาใส่ในโปรแกรม &amp; ตัวอย่างข้อความแจ้งเตือนจริง</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-4 items-center">
+        <!-- App Settings Mockup -->
+        <div class="bg-[#131a26] border border-slate-700 rounded-xl p-4 space-y-3 text-xs">
+          <div class="font-bold text-sky-400 uppercase border-b border-slate-800 pb-2">หน้าจอแท็บ "ตั้งค่า" ในโปรแกรม</div>
+          <div class="flex flex-wrap gap-3 bg-slate-900 p-2.5 rounded border border-slate-800">
+            <span class="text-emerald-400 font-semibold">[✔] เปิดแจ้งเตือนเข้า Telegram</span>
+            <span class="text-slate-300">[✔] แจ้งสัญญาณ BUY/SELL</span>
+          </div>
+          <div>
+            <div class="text-slate-400 mb-1">Telegram Bot Token</div>
+            <div class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-amber-300">7123456789:AAHxK9_SampleToken...</div>
+          </div>
+          <div>
+            <div class="text-slate-400 mb-1">Telegram Chat ID</div>
+            <div class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono text-emerald-300">123456789</div>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="px-3 py-1.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">1. กดทดสอบส่งข้อความ</span>
+            <span class="px-3 py-1.5 rounded bg-amber-500 text-slate-950 font-bold">2. กดบันทึกการตั้งค่า</span>
+          </div>
+        </div>
+
+        <!-- Live Alert Preview -->
+        <div class="flex flex-col items-center space-y-2">
+          <div class="text-xs font-bold text-emerald-400">ตัวอย่างข้อความที่จะเด้งเข้ามือถือจริง</div>
+          <div class="w-full max-w-[340px] bg-[#0e1621] border-2 border-slate-700 rounded-2xl p-3 space-y-2.5 text-[11px] shadow-xl">
+            <div class="bg-[#182533] text-slate-100 p-3 rounded-xl space-y-1 border-l-4 border-emerald-400">
+              <div class="font-bold text-emerald-400">🟢 สัญญาณทองคำ BUY (Buy)</div>
+              <div>• Spot: $3,637.47 | USD/THB: 34.1900</div>
+              <div>• ทองไทยทฤษฎี: 58,825 บ. (ซื้อ 58,865 / ขาย 58,785)</div>
+              <div>• Score: +40 | RSI: 31.5</div>
+              <div>• เหตุผล: EMA 9 ตัดขึ้นเหนือ EMA 21</div>
+            </div>
+            <div class="bg-[#182533] text-slate-100 p-3 rounded-xl space-y-1 border-l-4 border-amber-400">
+              <div class="font-bold text-amber-300">🟡 บอท PORT_B ทำรายการ BUY (LOT1)</div>
+              <div>• ราคา: 58,865.00 บ. | จำนวน: 0.8494 บ.ทอง</div>
+              <div>• เหตุผล: เข้าไม้ใหญ่ไม้แรก 50,000 บ.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between text-xs text-slate-500">
+        <span>Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span>สไลด์ 9 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: UPDATE & DISCLAIMER -->
+    <section class="slide p-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">การอัปเดต &amp; ข้อควรทราบ</span>
+        <h2 class="text-3xl font-bold text-white mt-1">อัปเดตเวอร์ชันใหม่ &amp; คำเตือนความเสี่ยง</h2>
+      </div>
+      <div class="space-y-4 my-6 text-sm">
+        <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-5 space-y-2">
+          <div class="text-base font-bold text-amber-400">เมื่อมีเวอร์ชันใหม่ออกมา</div>
+          <p class="text-slate-300">ด้านบนของหน้าเว็บจะขึ้นแถบสีทองแจ้งเตือนอัตโนมัติ ให้กดปุ่ม <strong>"อัปเดตทันที (ข้อมูลพอร์ตยังอยู่ครบ)"</strong> แล้วปิดเปิด <code>start.bat</code> ใหม่ได้เลย โดยสถิติและค่า Telegram เดิมจะไม่หาย</p>
+        </div>
+        <div class="bg-rose-950/30 border border-rose-700/40 rounded-xl p-5 space-y-2">
+          <div class="text-base font-bold text-rose-400">คำเตือนความเสี่ยง (Risk Disclaimer)</div>
+          <p class="text-xs text-rose-200/90 leading-relaxed">โปรแกรมนี้จัดทำขึ้นเพื่อ <strong>การศึกษา ทดลองกลยุทธ์ และดูแนวโน้มทางเทคนิคเท่านั้น</strong> ไม่ใช่คำแนะนำทางการลงทุน ผู้ใช้งานควรพิจารณาและบริหารความเสี่ยงด้วยตนเองทุกครั้ง</p>
+        </div>
+      </div>
+      <div class="border-t border-slate-800 pt-3 flex justify-between items-center text-sm">
+        <span class="text-amber-400 font-bold">Credit: Suchat50 &amp; AntiGravity คู่หูคู่ฮา เน้นมันไม่เน้นรวย</span>
+        <span class="text-xs text-slate-500">สไลด์ 10 / 10</span>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let idx = 0;
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('slide-counter').textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function nextSlide() { show(idx + 1); }
+    function prevSlide() { show(idx - 1); }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+  </script>
+</body>
+</html>
