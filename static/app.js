@@ -190,6 +190,18 @@ function renderPortfolioMetrics(elId, badgeId, p) {
     ["Profit Factor", `${p.profit_factor}`, "text-sky-400"],
     ["Max Drawdown", `${fmt(p.max_drawdown_pct)}%`, "text-rose-400"],
   ];
+  const target = p.sample_target || 30;
+  const pct = Math.min(100, Math.round((p.closed_trades / target) * 100));
+  const progressHtml = `
+    <div class="col-span-3 bg-slate-900/60 rounded-lg p-2.5 border border-slate-800">
+      <div class="flex justify-between text-[11px] mb-1">
+        <span class="text-slate-400">ความคืบหน้าเกณฑ์วัดผล (${target} ไม้)</span>
+        <span class="${p.closed_trades >= target ? "text-emerald-400 font-bold" : "text-amber-300"}">${p.closed_trades} / ${target} ไม้ (${pct}%)</span>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-1.5">
+        <div class="bg-amber-400 h-1.5 rounded-full" style="width: ${pct}%"></div>
+      </div>
+    </div>`;
   document.getElementById(elId).innerHTML = items
     .map(
       ([k, v, cls]) => `
@@ -198,17 +210,20 @@ function renderPortfolioMetrics(elId, badgeId, p) {
         <div class="font-bold mt-0.5 ${cls}">${v}</div>
       </div>`
     )
-    .join("");
+    .join("") + progressHtml;
 }
 
 function populateSettings(s) {
   document.getElementById("set-auto-bot").checked = !!s.auto_bot_enabled;
+  document.getElementById("set-paxg-proxy").checked = !!s.use_paxg_weekend_proxy;
   document.getElementById("set-spread").value = s.app_spread_thb;
   document.getElementById("set-poll").value = s.poll_interval_seconds;
   document.getElementById("set-pa-cap").value = s.port_a_initial_capital;
   document.getElementById("set-pa-lot").value = s.port_a_lot_size;
   document.getElementById("set-pa-tp").value = s.port_a_tp_pct;
   document.getElementById("set-pa-sl").value = s.port_a_sl_pct;
+  document.getElementById("set-pa-spacing").value = s.port_a_min_spacing_pct ?? 0.5;
+  document.getElementById("set-pa-cooldown").value = s.port_a_cooldown_hours ?? 4;
   document.getElementById("set-pb-cap").value = s.port_b_initial_capital;
   document.getElementById("set-pb-lot1").value = s.port_b_lot1_size;
   document.getElementById("set-pb-lot2").value = s.port_b_lot2_reserve;
@@ -390,12 +405,15 @@ document.getElementById("settings-form").addEventListener("submit", async (e) =>
   e.preventDefault();
   const payload = {
     auto_bot_enabled: document.getElementById("set-auto-bot").checked,
+    use_paxg_weekend_proxy: document.getElementById("set-paxg-proxy").checked,
     app_spread_thb: Number(document.getElementById("set-spread").value),
     poll_interval_seconds: Number(document.getElementById("set-poll").value),
     port_a_initial_capital: Number(document.getElementById("set-pa-cap").value),
     port_a_lot_size: Number(document.getElementById("set-pa-lot").value),
     port_a_tp_pct: Number(document.getElementById("set-pa-tp").value),
     port_a_sl_pct: Number(document.getElementById("set-pa-sl").value),
+    port_a_min_spacing_pct: Number(document.getElementById("set-pa-spacing").value),
+    port_a_cooldown_hours: Number(document.getElementById("set-pa-cooldown").value),
     port_b_initial_capital: Number(document.getElementById("set-pb-cap").value),
     port_b_lot1_size: Number(document.getElementById("set-pb-lot1").value),
     port_b_lot2_reserve: Number(document.getElementById("set-pb-lot2").value),

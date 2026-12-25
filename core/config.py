@@ -26,12 +26,15 @@ class AppSettings(BaseModel):
     # Thai gold app pricing
     app_spread_thb: float = Field(default=80.0, ge=0.0, le=1000.0)
     twelve_data_api_key: str = ""
+    use_paxg_weekend_proxy: bool = False
 
     # Portfolio A: Standard Fixed-Lot Swing
     port_a_initial_capital: float = Field(default=100000.0, ge=1000.0)
     port_a_lot_size: float = Field(default=20000.0, ge=500.0)
-    port_a_tp_pct: float = Field(default=1.5, ge=0.2, le=50.0)
-    port_a_sl_pct: float = Field(default=1.0, ge=0.2, le=50.0)
+    port_a_tp_pct: float = Field(default=2.0, ge=0.2, le=50.0)
+    port_a_sl_pct: float = Field(default=1.3, ge=0.2, le=50.0)
+    port_a_min_spacing_pct: float = Field(default=0.5, ge=0.0, le=10.0)
+    port_a_cooldown_hours: int = Field(default=4, ge=0, le=72)
 
     # Portfolio B: Big Entry + Reserve Averaging + Plan B (Cut 50% & Lower-Base Swing)
     port_b_initial_capital: float = Field(default=100000.0, ge=1000.0)

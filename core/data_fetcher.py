@@ -40,6 +40,7 @@ class MarketSnapshot:
     gta_updated_at: str | None
     gta_source: str | None
     is_weekend_proxy: bool = False
+    market_closed: bool = False
 
 
 def _normalize_yf_df(df: pd.DataFrame) -> pd.DataFrame:
@@ -164,35 +165,40 @@ async def fetch_binance_paxg_candles(timeframe: str, limit: int = 200) -> pd.Dat
 
 
 async def fetch_spot_candles(
-    timeframe: str = "1h", twelve_data_key: str = ""
-) -> tuple[pd.DataFrame, str, bool]:
+    timeframe: str = "1h",
+    twelve_data_key: str = "",
+    use_paxg_proxy: bool = False,
+) -> tuple[pd.DataFrame, str, bool, bool]:
     """Fetch Gold Spot OHLCV candles with multi-source fallback.
 
-    Returns: (dataframe, source_name, is_weekend_proxy)
+    Returns: (dataframe, source_name, is_weekend_proxy, market_closed)
     """
     tf = TIMEFRAME_MAP.get(timeframe, TIMEFRAME_MAP["1h"])
     if twelve_data_key:
         df = await fetch_twelve_data_candles("XAU/USD", tf["td_interval"], twelve_data_key)
         if not df.empty:
-            return df, "TwelveData (XAU/USD)", False
+            return df, "TwelveData (XAU/USD)", False, False
 
-    # Try XAUUSD=X first, then GC=F (COMEX Gold Futures) on Yahoo Finance
-    for sym, label in (("GC=F", "Yahoo Finance (GC=F)"), ("XAUUSD=X", "Yahoo Finance (XAUUSD=X)")):
+    # Prefer XAUUSD=X (Spot) first, then GC=F (COMEX Futures) on Yahoo Finance
+    for sym, label in (("XAUUSD=X", "Yahoo Finance (XAUUSD=X)"), ("GC=F", "Yahoo Finance (GC=F)")):
         df = fetch_yfinance_candles(sym, timeframe)
         if not df.empty:
-            # Check if last candle is older than 6 hours (weekend/market closed)
             age_hours = (datetime.now(timezone.utc) - df.index[-1].to_pydatetime()).total_seconds() / 3600.0
-            if age_hours > 6.0 and timeframe in ("15m", "1h"):
-                paxg = await fetch_binance_paxg_candles(timeframe)
-                if not paxg.empty:
-                    return paxg, "Binance PAXG/USDT (24/7 Gold Proxy)", True
-            return df, label, False
+            is_stale = age_hours > 6.0 and timeframe in ("15m", "1h")
+            if is_stale:
+                if use_paxg_proxy:
+                    paxg = await fetch_binance_paxg_candles(timeframe)
+                    if not paxg.empty:
+                        return paxg, "Binance PAXG/USDT (24/7 Gold Proxy)", True, False
+                return df, f"{label} (ตลาดปิด)", False, True
+            return df, label, False, False
 
-    paxg = await fetch_binance_paxg_candles(timeframe)
-    if not paxg.empty:
-        return paxg, "Binance PAXG/USDT (24/7 Gold Proxy)", True
+    if use_paxg_proxy:
+        paxg = await fetch_binance_paxg_candles(timeframe)
+        if not paxg.empty:
+            return paxg, "Binance PAXG/USDT (24/7 Gold Proxy)", True, False
 
-    return pd.DataFrame(), "Unavailable", False
+    return pd.DataFrame(), "Unavailable", False, True
 
 
 async def fetch_usd_thb_rate(twelve_data_key: str = "") -> tuple[float, str]:
@@ -305,9 +311,13 @@ async def fetch_thai_gold_association() -> dict[str, Any]:
     }
 
 
-async def fetch_market_snapshot(twelve_data_key: str = "") -> tuple[MarketSnapshot, pd.DataFrame]:
+async def fetch_market_snapshot(
+    twelve_data_key: str = "", use_paxg_proxy: bool = False
+) -> tuple[MarketSnapshot, pd.DataFrame]:
     """Fetch live snapshot and 1h spot candles in one coordinated call."""
-    spot_df, xau_source, is_proxy = await fetch_spot_candles("1h", twelve_data_key)
+    spot_df, xau_source, is_proxy, market_closed = await fetch_spot_candles(
+        "1h", twelve_data_key, use_paxg_proxy=use_paxg_proxy
+    )
     xau_usd = round(float(spot_df["Close"].iloc[-1]), 2) if not spot_df.empty else 0.0
     usd_thb, fx_source = await fetch_usd_thb_rate(twelve_data_key)
     gta = await fetch_thai_gold_association()
@@ -325,5 +335,6 @@ async def fetch_market_snapshot(twelve_data_key: str = "") -> tuple[MarketSnapsh
         gta_updated_at=gta["updated_at"],
         gta_source=gta["source"],
         is_weekend_proxy=is_proxy,
+        market_closed=market_closed,
     )
     return snapshot, spot_df

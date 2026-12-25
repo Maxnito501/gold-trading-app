@@ -71,8 +71,15 @@ async def run_market_cycle() -> None:
     """Fetch latest data, evaluate signals on closed bars, and step paper-trading."""
     settings = load_settings()
     try:
-        snapshot, spot_1h = await fetch_market_snapshot(settings.twelve_data_api_key)
-        spot_1d, _, _ = await fetch_spot_candles("1d", settings.twelve_data_api_key)
+        snapshot, spot_1h = await fetch_market_snapshot(
+            settings.twelve_data_api_key,
+            use_paxg_proxy=settings.use_paxg_weekend_proxy,
+        )
+        spot_1d, _, _, _ = await fetch_spot_candles(
+            "1d",
+            settings.twelve_data_api_key,
+            use_paxg_proxy=settings.use_paxg_weekend_proxy,
+        )
 
         fair_val = calculate_thai_gold_fair_value(snapshot.xau_usd, snapshot.usd_thb)
         bid_thb, ask_thb = calculate_app_bid_ask(fair_val, settings.app_spread_thb)
@@ -93,6 +100,7 @@ async def run_market_cycle() -> None:
             ask_thb=ask_thb,
             short_signal=short_sig,
             long_signal=long_sig,
+            market_closed=snapshot.market_closed,
         )
 
         async with _state_lock:
@@ -159,8 +167,10 @@ async def api_candles(request: Request) -> JSONResponse:
     market = request.query_params.get("market", "thai")
     settings = load_settings()
 
-    df_spot, source, is_proxy = await fetch_spot_candles(
-        timeframe, settings.twelve_data_api_key
+    df_spot, source, is_proxy, _ = await fetch_spot_candles(
+        timeframe,
+        settings.twelve_data_api_key,
+        use_paxg_proxy=settings.use_paxg_weekend_proxy,
     )
     if df_spot.empty:
         return JSONResponse({"candles": [], "source": source, "is_proxy": is_proxy})

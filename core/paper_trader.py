@@ -161,9 +161,16 @@ def step_paper_trading(
     ask_thb: float,
     short_signal: SignalResult,
     long_signal: SignalResult,
+    market_closed: bool = False,
 ) -> None:
     """Run one forward-only evaluation & execution cycle for PORT_A and PORT_B."""
-    if not settings.auto_bot_enabled or fair_value_thb <= 0 or bid_thb <= 0 or ask_thb <= 0:
+    if (
+        not settings.auto_bot_enabled
+        or market_closed
+        or fair_value_thb <= 0
+        or bid_thb <= 0
+        or ask_thb <= 0
+    ):
         return
 
     ensure_portfolios_initialized(settings)
@@ -229,7 +236,46 @@ def step_paper_trading(
         exec_note = "HOLD (ไม่มีสัญญาณเข้า-ออก)"
         if short_signal.action == "BUY":
             lot_cost = settings.port_a_lot_size
-            if pa["cash_thb"] >= lot_cost:
+
+            # Guard 1: Edge Trigger (only buy on transition into BUY, not repeated BUY bars)
+            prev_audit = conn.execute(
+                "SELECT action FROM signal_audit WHERE mode = 'short_term' ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            already_in_buy_streak = prev_audit is not None and prev_audit["action"] == "BUY"
+
+            # Guard 2: Minimum price spacing from currently open lots
+            current_open = [
+                dict(r)
+                for r in conn.execute(
+                    "SELECT entry_price_thb FROM port_a_lots WHERE status = 'OPEN' ORDER BY id DESC"
+                ).fetchall()
+            ]
+            too_close = False
+            if current_open and settings.port_a_min_spacing_pct > 0:
+                min_dist = min(
+                    abs(ask_thb - l["entry_price_thb"]) / l["entry_price_thb"] * 100.0
+                    for l in current_open
+                )
+                too_close = min_dist < settings.port_a_min_spacing_pct
+
+            # Guard 3: Cooldown hours since last PORT_A BUY
+            in_cooldown = False
+            if settings.port_a_cooldown_hours > 0:
+                last_buy = conn.execute(
+                    "SELECT executed_at_utc FROM trades WHERE portfolio_id = 'PORT_A' AND side = 'BUY' ORDER BY id DESC LIMIT 1"
+                ).fetchone()
+                if last_buy:
+                    last_dt = datetime.fromisoformat(last_buy["executed_at_utc"])
+                    elapsed_h = (datetime.now(timezone.utc) - last_dt).total_seconds() / 3600.0
+                    in_cooldown = elapsed_h < settings.port_a_cooldown_hours
+
+            if already_in_buy_streak:
+                exec_note = "PORT_A ข้าม BUY (สัญญาณ BUY ต่อเนื่อง รอรอบใหม่)"
+            elif too_close:
+                exec_note = f"PORT_A ข้าม BUY (ราคาใกล้ไม้เดิม < {settings.port_a_min_spacing_pct}%)"
+            elif in_cooldown:
+                exec_note = f"PORT_A ข้าม BUY (ติด Cooldown {settings.port_a_cooldown_hours} ชม.)"
+            elif pa["cash_thb"] >= lot_cost:
                 units = lot_cost / ask_thb
                 tp_p = ask_thb * (1.0 + settings.port_a_tp_pct / 100.0)
                 sl_p = ask_thb * (1.0 - settings.port_a_sl_pct / 100.0)
@@ -715,6 +761,7 @@ def get_portfolio_summary(bid_thb: float) -> dict[str, Any]:
             "total_pnl_thb": round(total_pnl, 2),
             "total_pnl_pct": round(total_pnl_pct, 2),
             "closed_trades": len(closed),
+            "sample_target": 30,
             "wins": len(wins),
             "losses": len(losses),
             "win_rate_pct": win_rate,
